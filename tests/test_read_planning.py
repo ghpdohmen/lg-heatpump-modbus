@@ -6,6 +6,7 @@ from modbus_connection.mock import MockModbusUnit
 
 from lg_heatpump_modbus import (
     THERMA_V,
+    THERMA_V_ENERGY,
     THERMA_V_HEATING_ONLY,
     THERMA_V_SINGLE_CIRCUIT,
     LgHeatPump,
@@ -29,6 +30,21 @@ async def test_full_poll_is_seven_block_reads(
         ("holding", 0, 10),  # every setpoint
         ("coil", 0, 6),  # every command
     ]
+
+
+async def test_energy_model_reads_counters_in_one_additional_block(
+    unit: MockModbusUnit,
+) -> None:
+    pump = LgHeatPump(unit, model=THERMA_V_ENERGY)
+
+    report = await pump.async_update_readings()
+
+    assert report.updated == ["sensors", "states", "energy"]
+    assert [
+        (event.register_type, event.address, event.count)
+        for event in unit.read_events
+        if event.address == 37
+    ] == [("input", 37, 14)]
 
 
 async def test_identity_is_read_once(pump: LgHeatPump, unit: MockModbusUnit) -> None:
