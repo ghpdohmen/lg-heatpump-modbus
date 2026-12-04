@@ -10,6 +10,7 @@ from lg_heatpump_modbus import (
     THERMA_V_ENERGY,
     THERMA_V_HEATING_ONLY,
     THERMA_V_SINGLE_CIRCUIT,
+    THERMA_V_SINGLE_CIRCUIT_ENERGY,
     LgHeatPump,
     ModelDefinition,
     get_model,
@@ -27,6 +28,7 @@ def test_every_model_is_registered_under_its_key() -> None:
         "therma_v",
         "therma_v_energy",
         "therma_v_single_circuit",
+        "therma_v_single_circuit_energy",
         "therma_v_heating_only",
     }
     for key, model in MODELS.items():
@@ -50,6 +52,21 @@ def test_energy_counter_model_only_adds_energy_datapoints() -> None:
     assert THERMA_V_ENERGY.excluded_datapoints == frozenset()
     assert all(THERMA_V_ENERGY.serves(name) for name in ENERGY_DATAPOINTS)
     assert all(not THERMA_V.serves(name) for name in ENERGY_DATAPOINTS)
+
+
+def test_single_circuit_energy_model_keeps_energy_and_excludes_optional_features() -> None:
+    assert THERMA_V_SINGLE_CIRCUIT_ENERGY.circuits == 1
+    assert (
+        THERMA_V_SINGLE_CIRCUIT_ENERGY.excluded_datapoints | ENERGY_DATAPOINTS
+        == THERMA_V_SINGLE_CIRCUIT.excluded_datapoints
+    )
+    assert all(
+        THERMA_V_SINGLE_CIRCUIT_ENERGY.serves(name) for name in ENERGY_DATAPOINTS
+    )
+    assert all(
+        not THERMA_V_SINGLE_CIRCUIT_ENERGY.serves(name)
+        for name in CIRCUIT_2_DATAPOINTS | SOLAR_DATAPOINTS | {"mixing_pump"}
+    )
 
 
 def test_a_single_circuit_model_excludes_circuit_2() -> None:

@@ -164,6 +164,16 @@ THERMA_V_ENERGY = ModelDefinition(
     has_energy_counters=True,
 )
 
+#: A single-circuit Therma V with the undocumented lifetime energy counters.
+THERMA_V_SINGLE_CIRCUIT_ENERGY = ModelDefinition(
+    key="therma_v_single_circuit_energy",
+    name="LG Therma V (single circuit, with energy counters)",
+    circuits=1,
+    has_solar=False,
+    has_mixing_valve=False,
+    has_energy_counters=True,
+)
+
 #: A single-circuit installation without solar or a mixing valve.
 THERMA_V_SINGLE_CIRCUIT = ModelDefinition(
     key="therma_v_single_circuit",
@@ -188,6 +198,7 @@ MODELS: Mapping[str, ModelDefinition] = MappingProxyType(
         for model in (
             THERMA_V,
             THERMA_V_ENERGY,
+            THERMA_V_SINGLE_CIRCUIT_ENERGY,
             THERMA_V_SINGLE_CIRCUIT,
             THERMA_V_HEATING_ONLY,
         )
