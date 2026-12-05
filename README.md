@@ -125,13 +125,22 @@ those that failed, so one unanswered block does not take the rest with it.
 The **LG Therma V (with energy counters)** model exposes optional lifetime
 energy totals through `pump.energy`. Select it with
 `model=THERMA_V_ENERGY`; for a one-circuit installation, use
-`model=THERMA_V_SINGLE_CIRCUIT_ENERGY`. These registers are undocumented by LG
-and have only been verified on an HM091MR R32 monobloc. Other units may refuse
-or silently ignore the register block, which is reported as an energy-component
-failure without stopping the other readings. On a unit that silently ignores
-the block, every poll using this model waits for a request timeout; select an
-energy model only after verifying the counters on that unit. The default
-`THERMA_V` model does not read these counters.
+`model=THERMA_V_SINGLE_CIRCUIT_ENERGY`. The default energy layout starts the
+counters at protocol input registers 37, 39, 41, 43 and 49. On a unit verified
+to start them at 38, 40, 42, 44 and 50 instead, select the alternate layout:
+
+```python
+pump = LgHeatPump(unit, model=THERMA_V_ENERGY, energy_layout="shifted")
+```
+
+The same option works with `THERMA_V_SINGLE_CIRCUIT_ENERGY`. Layout selection
+is explicit: a successful read does not prove that the values are decoded from
+the right registers. These counters are undocumented by LG. Other units may
+refuse or silently ignore the register block, which is reported as an
+energy-component failure without stopping the other readings. On a unit that
+silently ignores the block, every poll using this model waits for a request
+timeout. Only enable an energy model after verifying the counters on that unit.
+The default `THERMA_V` model does not read these counters.
 
 ## Register map
 

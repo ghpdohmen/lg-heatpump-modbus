@@ -5,6 +5,8 @@ On the HM091MR R32 monobloc, the counters occupy protocol input registers
 addresses 37, 39, 41, 43 and 49 (documentation addresses 38, 40, 42, 44 and
 50); each value uses two registers with the high word first, as in the
 fixture. Other units may place the block differently or not serve it at all.
+One other unit was verified with each counter starting one register later:
+38, 40, 42, 44 and 50. Select that layout explicitly on ``LgHeatPump``.
 """
 
 from __future__ import annotations
