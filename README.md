@@ -127,9 +127,11 @@ energy totals through `pump.energy`. Select it with
 `model=THERMA_V_ENERGY`; for a one-circuit installation, use
 `model=THERMA_V_SINGLE_CIRCUIT_ENERGY`. These registers are undocumented by LG
 and have only been verified on an HM091MR R32 monobloc. Other units may refuse
-the register block, which is reported as an energy-component failure without
-stopping the other readings. The default `THERMA_V` model does not read these
-counters.
+or silently ignore the register block, which is reported as an energy-component
+failure without stopping the other readings. On a unit that silently ignores
+the block, every poll using this model waits for a request timeout; select an
+energy model only after verifying the counters on that unit. The default
+`THERMA_V` model does not read these counters.
 
 ## Register map
 

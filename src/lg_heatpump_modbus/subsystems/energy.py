@@ -1,8 +1,10 @@
 """Lifetime energy counters (input registers, 0x04, undocumented by LG).
 
-The register locations have been verified against the display of an LG Therma V
-R32 monobloc (HM091MR). Other units may not serve them, so only models known to
-have these counters opt in.
+On the HM091MR R32 monobloc, the counters occupy protocol input registers
+37–50 (one-based documentation addresses 38–51). They start at protocol
+addresses 37, 39, 41, 43 and 49 (documentation addresses 38, 40, 42, 44 and
+50); each value uses two registers with the high word first, as in the
+fixture. Other units may place the block differently or not serve it at all.
 """
 
 from __future__ import annotations

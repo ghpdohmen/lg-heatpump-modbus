@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from modbus_connection import IllegalDataAddressError
+from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusUnit
 
 from lg_heatpump_modbus import THERMA_V_ENERGY, LgHeatPump
@@ -46,6 +46,20 @@ async def test_a_unit_refusing_energy_counters_keeps_other_readings(
 ) -> None:
     pump = LgHeatPump(unit, model=THERMA_V_ENERGY)
     unit.fail_read(37, IllegalDataAddressError(), register_type="input")
+
+    report = await pump.async_update_readings()
+
+    assert report.updated == ["sensors", "states"]
+    assert set(report.failed) == {"energy"}
+    assert pump.sensors.outdoor_temperature == -4.2
+    assert pump.energy.total_energy_usage is None
+
+
+async def test_a_silent_energy_block_times_out_without_stopping_other_readings(
+    unit: MockModbusUnit,
+) -> None:
+    pump = LgHeatPump(unit, model=THERMA_V_ENERGY)
+    unit.fail_read(37, ModbusTimeoutError(), register_type="input")
 
     report = await pump.async_update_readings()
 
