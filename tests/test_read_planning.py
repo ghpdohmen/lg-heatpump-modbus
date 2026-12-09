@@ -45,8 +45,8 @@ async def test_energy_model_reads_counters_in_one_additional_block(
     assert [
         (event.register_type, event.address, event.count)
         for event in unit.read_events
-        if event.address == 37
-    ] == [("input", 37, 14)]
+        if event.address == 38
+    ] == [("input", 38, 14)]
 
 
 async def test_single_circuit_energy_model_reads_energy_not_circuit_two(
