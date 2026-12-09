@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 #: Datapoints that only exist when the installation has a second water circuit.
+#: ``water_temperature_drop_circuit_2`` is not a register but is worked out from
+#: the circuit 2 outlet, so it goes where its input goes.
 CIRCUIT_2_DATAPOINTS: frozenset[str] = frozenset(
     {
         "water_outlet_temperature_circuit_2",
@@ -21,6 +23,7 @@ CIRCUIT_2_DATAPOINTS: frozenset[str] = frozenset(
         "target_temperature_circuit_2",
         "room_air_setpoint_circuit_2",
         "shift_in_auto_mode_circuit_2",
+        "water_temperature_drop_circuit_2",
     }
 )
 
@@ -191,6 +194,16 @@ THERMA_V_HEATING_ONLY = ModelDefinition(
     has_solar=True,
 )
 
+#: A single-circuit space-heating-only installation: no hot water tank, solar or mixing valve.
+THERMA_V_SINGLE_CIRCUIT_HEATING_ONLY = ModelDefinition(
+    key="therma_v_single_circuit_heating_only",
+    name="LG Therma V (single circuit, heating only)",
+    circuits=1,
+    has_dhw=False,
+    has_solar=False,
+    has_mixing_valve=False,
+)
+
 #: Every model this library knows, keyed by :attr:`ModelDefinition.key`.
 MODELS: Mapping[str, ModelDefinition] = MappingProxyType(
     {
@@ -200,6 +213,7 @@ MODELS: Mapping[str, ModelDefinition] = MappingProxyType(
             THERMA_V_ENERGY,
             THERMA_V_SINGLE_CIRCUIT_ENERGY,
             THERMA_V_SINGLE_CIRCUIT,
+            THERMA_V_SINGLE_CIRCUIT_HEATING_ONLY,
             THERMA_V_HEATING_ONLY,
         )
     }

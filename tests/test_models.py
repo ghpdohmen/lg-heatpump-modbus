@@ -11,6 +11,7 @@ from lg_heatpump_modbus import (
     THERMA_V_HEATING_ONLY,
     THERMA_V_SINGLE_CIRCUIT,
     THERMA_V_SINGLE_CIRCUIT_ENERGY,
+    THERMA_V_SINGLE_CIRCUIT_HEATING_ONLY,
     LgHeatPump,
     ModelDefinition,
     get_model,
@@ -29,6 +30,7 @@ def test_every_model_is_registered_under_its_key() -> None:
         "therma_v_energy",
         "therma_v_single_circuit",
         "therma_v_single_circuit_energy",
+        "therma_v_single_circuit_heating_only",
         "therma_v_heating_only",
     }
     for key, model in MODELS.items():
@@ -77,6 +79,29 @@ def test_a_single_circuit_model_excludes_circuit_2() -> None:
     assert not DHW_DATAPOINTS & excluded
 
 
+def test_the_circuit_2_temperature_drop_follows_circuit_2() -> None:
+    """It is worked out from the circuit 2 outlet, so a one-circuit model leaves it out."""
+    assert not THERMA_V_SINGLE_CIRCUIT.serves("water_temperature_drop_circuit_2")
+    assert THERMA_V.serves("water_temperature_drop_circuit_2")
+    assert THERMA_V_HEATING_ONLY.serves("water_temperature_drop_circuit_2")
+
+
+#: Values the library works out from others, with the datapoints they need.
+DERIVED_FROM = {
+    "water_temperature_drop_circuit_2": ("water_outlet_temperature", "water_outlet_temperature_circuit_2"),
+    "water_temperature_difference": ("water_inlet_temperature", "water_outlet_temperature"),
+    "water_outlet_temperature_circuit_1": ("water_outlet_temperature",),
+}
+
+
+@pytest.mark.parametrize("model", MODELS.values(), ids=list(MODELS))
+@pytest.mark.parametrize("derived", DERIVED_FROM)
+def test_a_derived_value_is_served_only_where_its_inputs_are(model: ModelDefinition, derived: str) -> None:
+    """A model that drops an input must drop what is worked out from it."""
+    if model.serves(derived):
+        assert all(model.serves(name) for name in DERIVED_FROM[derived]), derived
+
+
 def test_a_heating_only_model_excludes_hot_water() -> None:
     assert DHW_DATAPOINTS <= THERMA_V_HEATING_ONLY.excluded_datapoints
 
@@ -85,6 +110,18 @@ def test_supported_keeps_declaration_order() -> None:
     names = ("dhw_tank_temperature", "outdoor_temperature", "dhw_target_temperature")
 
     assert THERMA_V_HEATING_ONLY.supported(names) == ("outdoor_temperature",)
+
+
+def test_the_single_circuit_heating_only_model_excludes_everything_optional() -> None:
+    model = THERMA_V_SINGLE_CIRCUIT_HEATING_ONLY
+
+    assert model.circuits == 1
+    assert not model.has_dhw
+    assert (
+        model.excluded_datapoints
+        >= CIRCUIT_2_DATAPOINTS | DHW_DATAPOINTS | SOLAR_DATAPOINTS | {"mixing_pump"}
+    )
+    assert MODELS["therma_v_single_circuit_heating_only"] is model
 
 
 def test_a_model_cannot_claim_three_circuits() -> None:

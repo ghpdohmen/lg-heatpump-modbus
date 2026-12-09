@@ -15,6 +15,7 @@ from .models import (
     THERMA_V_HEATING_ONLY,
     THERMA_V_SINGLE_CIRCUIT,
     THERMA_V_SINGLE_CIRCUIT_ENERGY,
+    THERMA_V_SINGLE_CIRCUIT_HEATING_ONLY,
     ModelDefinition,
     get_model,
 )
@@ -34,6 +35,7 @@ __all__ = [
     "THERMA_V_HEATING_ONLY",
     "THERMA_V_SINGLE_CIRCUIT",
     "THERMA_V_SINGLE_CIRCUIT_ENERGY",
+    "THERMA_V_SINGLE_CIRCUIT_HEATING_ONLY",
     "ModelDefinition",
     "get_model",
 ]
